@@ -11,18 +11,19 @@ import ConfirmSendSheet from "@/components/ConfirmSendSheet";
 import { DoorTile } from "@/components/DoorGrid";
 import DoorView from "@/components/DoorView";
 import GoalSheet from "@/components/GoalSheet";
-import PainterLoading from "@/components/PainterLoading";
+import PaintingBanner from "@/components/PaintingBanner";
 import Sheet from "@/components/Sheet";
 import { resizePhoto } from "@/lib/resizePhoto";
+
+type SentDoor = { id: string; status: string; line: string; imageUrl?: string; videoUrl?: string };
 
 type BoardData = {
   calendar: { title: string; daysLeft: number; bigEventOpen: boolean };
   me: { name: string; goal: string | null; checkedInToday: boolean; doorsOpened: number };
   partner: { name: string; goal: string | null; checkedInToday: boolean; checkins: number };
   doors: DoorTile[];
+  sent: SentDoor[];
 };
-
-type SentDoor = { status: string; line: string; imageUrl: string | null; videoUrl: string | null };
 
 type View =
   | { kind: "board" }
@@ -30,7 +31,7 @@ type View =
   | { kind: "door"; id: string }
   | { kind: "add" }
   | { kind: "confirm"; line: string; photo: File; previewUrl: string }
-  | { kind: "painting"; doorId: string }
+  | { kind: "sent"; id: string }
   | { kind: "bigEvent" };
 
 async function send(url: string, method: string, body: unknown) {
@@ -47,7 +48,7 @@ export default function BoardPage() {
   const [view, setView] = useState<View>({ kind: "board" });
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
-  const [sent, setSent] = useState<SentDoor | null>(null);
+  const [watching, setWatching] = useState<string | null>(null); // door I just sent
 
   const load = useCallback(async () => {
     const res = await fetch(`/api/people/${personId}`);
@@ -62,35 +63,18 @@ export default function BoardPage() {
     return () => clearTimeout(first);
   }, [load]);
 
-  // Refresh while one of my opened doors is still painting.
-  const painting = data?.doors.some((d) => d.state === "rendering");
+  // Refresh in the background while any door I sent or received is still painting.
+  const painting =
+    data?.doors.some((d) => d.state === "rendering") || data?.sent.some((d) => d.status === "rendering");
   useEffect(() => {
     if (!painting) return;
-    const timer = setInterval(load, 5000);
+    const timer = setInterval(load, 4000);
     return () => clearInterval(timer);
   }, [painting, load]);
-
-  // Poll a door I just sent until its scene is ready.
-  const sentId = view.kind === "painting" ? view.doorId : null;
-  useEffect(() => {
-    if (!sentId) return;
-    let stop = false;
-    async function poll() {
-      const door: SentDoor = await (await fetch(`/api/doors/${sentId}`)).json();
-      if (stop) return;
-      setSent(door);
-      if (door.status === "rendering") setTimeout(poll, 3000);
-    }
-    poll();
-    return () => {
-      stop = true;
-    };
-  }, [sentId]);
 
   function close() {
     setView({ kind: "board" });
     setError("");
-    setSent(null);
   }
 
   async function run(action: () => Promise<void>) {
@@ -111,11 +95,23 @@ export default function BoardPage() {
     return <p className="font-pixel p-10 text-center text-xs text-gold">LOADING...</p>;
   }
 
-  const { calendar, me, partner, doors } = data;
+  const { calendar, me, partner, doors, sent } = data;
   const openDoor = view.kind === "door" ? doors.find((d) => d.id === view.id) : undefined;
+  const watched = sent.find((d) => d.id === watching);
+  const sentDoor = view.kind === "sent" ? sent.find((d) => d.id === view.id) : undefined;
 
   return (
     <main className="mx-auto w-full max-w-[480px]">
+      <PaintingBanner
+        partnerName={partner.name}
+        painting={sent.filter((d) => d.status === "rendering").length}
+        ready={watched?.status === "ready"}
+        onView={() => {
+          setView({ kind: "sent", id: watching! });
+          setWatching(null);
+        }}
+        onDismiss={() => setWatching(null)}
+      />
       <Board
         title={calendar.title}
         daysLeft={calendar.daysLeft}
@@ -202,37 +198,27 @@ export default function BoardPage() {
               const res = await fetch("/api/doors", { method: "POST", body: form });
               const body = await res.json();
               if (!res.ok) throw new Error(body.error ?? "Upload failed");
-              setView({ kind: "painting", doorId: body.doorId });
+              setWatching(body.doorId);
+              setView({ kind: "board" });
+              await load();
             })
           }
         />
       )}
 
-      {view.kind === "painting" && (
+      {sentDoor && (
         <Sheet onClose={close}>
           <div className="flex flex-col gap-4">
-            {sent?.status === "ready" ? (
-              <>
-                <h2 className="font-pixel text-center text-sm text-gold">SENT TO {partner.name.toUpperCase()}!</h2>
-                {sent.videoUrl ? (
-                  <video src={sent.videoUrl} autoPlay muted loop playsInline className="pixelated w-full" />
-                ) : (
-                  <img src={sent.imageUrl!} alt={sent.line} className="pixelated w-full" />
-                )}
-                <p className="text-sm text-cream/70">
-                  It&apos;s behind a door until {partner.name} checks in on their goal.
-                </p>
-              </>
-            ) : sent?.status === "failed" ? (
-              <p>Something went wrong painting this one. Try another photo.</p>
+            <h2 className="font-pixel text-center text-sm text-gold">SENT TO {partner.name.toUpperCase()}!</h2>
+            {sentDoor.videoUrl ? (
+              <video src={sentDoor.videoUrl} autoPlay muted loop playsInline className="pixelated w-full" />
             ) : (
-              <>
-                <PainterLoading />
-                <p className="text-center text-sm text-cream/70">
-                  You can close this. It goes behind {partner.name}&apos;s next door when it&apos;s done.
-                </p>
-              </>
+              <img src={sentDoor.imageUrl} alt={sentDoor.line} className="pixelated w-full" />
             )}
+            <p className="italic">&ldquo;{sentDoor.line}&rdquo;</p>
+            <p className="text-sm text-cream/70">
+              It&apos;s behind a door until {partner.name} checks in on their goal.
+            </p>
             <Button onClick={close}>Back to the calendar</Button>
           </div>
         </Sheet>

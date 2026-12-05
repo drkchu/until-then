@@ -122,7 +122,7 @@ alter table checkins enable row level security;
 | Route | Body / params | Does |
 | --- | --- | --- |
 | `POST /api/calendars` | `{ title, meetDate, timezone, me: {name, goal}, them: {name} }` | Creates calendar + 2 people. Returns `{ myLink, theirLink }` |
-| `GET /api/people/[id]` | | Calendar (title, daysLeft, bigEventOpen), me, partner, my doors with state (see UI components), sent count |
+| `GET /api/people/[id]` | | Calendar (title, daysLeft, bigEventOpen), me, partner, my doors with state (see UI components), doors I sent with status and scene |
 | `PATCH /api/people/[id]` | `{ goal }` | Sets this person's own goal |
 | `POST /api/doors` | multipart: `personId`, `line`, `photo` | Saves photo to `media/photos/<doorId>.jpg`, creates a door for the partner as `rendering`, returns `{ doorId }` |
 | `GET /api/doors/[id]` | | Door status + public image/video URLs. The sender polls every 3 s while rendering |
@@ -143,7 +143,9 @@ Resize photos in the browser to max 1280 px before upload.
   "Check in and open". Opens your next door.
 - Tap an open door: door view (scene or video, the line, who it's from, when it was sent).
 - Add a memory: photo + one line (a memory or a date/activity idea) for your partner ->
-  "Send this memory?" confirm sheet -> 8-bit painter animation until ready.
+  "Send this memory?" confirm sheet -> straight back to the board. A banner with a small
+  8-bit painter says it is painting; it never blocks the app. When ready the banner says
+  "ready · View", which shows the sender their scene.
 - Big Event Box: before the meet date shows the countdown; on it, the celebration screen.
 
 ## Design
@@ -185,7 +187,9 @@ type DoorTile = { id: string; number: number; state: DoorState; line?: string;
               onSubmit={(note) => void} onClose={() => void} submitting?={boolean} error?={string} />
 <AddDoorForm partnerName={string} onSubmit={({ line, photo }) => void} onCancel={() => void} />
 <ConfirmSendSheet line={string} photoPreviewUrl={string} onConfirm onCancel submitting?={boolean} error?={string} />
-<PainterLoading />
+<PainterLoading compact?={boolean} />
+// Top of the board while my sent memories paint; "ready · View" when the watched one finishes.
+<PaintingBanner partnerName={string} painting={number} ready={boolean} onView={() => void} onDismiss={() => void} />
 <DoorView imageUrl={string | undefined} videoUrl={string | undefined} line={string} fromName={string}
           sentAt={string} onClose={() => void} />
 <BigEventView title={string} open={boolean} daysLeft={number}
@@ -196,7 +200,7 @@ type DoorTile = { id: string; number: number; state: DoorState; line?: string;
 <Board title daysLeft bigEventOpen me partner doors onOpenDoor onAddMemory onOpenBigEvent />
 ```
 
-`/design` (live: https://until-then-drkchu.vercel.app/design) shows all 14 numbered states.
+`/design` (live: https://until-then-drkchu.vercel.app/design) shows all 15 numbered states.
 Dishaa sends designs and art back per state number.
 
 ## Scene worker (Claude agent + Figma Weave MCP)

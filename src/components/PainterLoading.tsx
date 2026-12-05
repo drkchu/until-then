@@ -1,7 +1,12 @@
-export default function PainterLoading() {
+export default function PainterLoading({ compact = false }: { compact?: boolean }) {
   return (
-    <div className="flex flex-col items-center gap-4 py-6">
-      <svg viewBox="0 0 32 24" className="pixelated h-32 w-44" shapeRendering="crispEdges" aria-hidden>
+    <div className={compact ? "shrink-0" : "flex flex-col items-center gap-4 py-6"}>
+      <svg
+        viewBox="0 0 32 24"
+        className={`pixelated ${compact ? "h-10 w-14" : "h-32 w-44"}`}
+        shapeRendering="crispEdges"
+        aria-hidden
+      >
         <path d="M18 4h10v12H18z" fill="#f6efe4" />
         <path d="M20 6h3v3h-3zM24 9h3v4h-3z" fill="#2e6b4f" />
         <path d="M21 16h1v7h-1zM25 16h1v7h-1z" fill="#8b5a2b" />
@@ -14,10 +19,14 @@ export default function PainterLoading() {
           <path d="M16 10h2v2h-2z" fill="#c8384b" />
         </g>
       </svg>
-      <div className="h-4 w-48 border-2 border-cream p-0.5">
-        <div className="progress h-full bg-gold" />
-      </div>
-      <p className="text-sm">Painting your memory...</p>
+      {!compact && (
+        <>
+          <div className="h-4 w-48 border-2 border-cream p-0.5">
+            <div className="progress h-full bg-gold" />
+          </div>
+          <p className="text-sm">Painting your memory...</p>
+        </>
+      )}
     </div>
   );
 }

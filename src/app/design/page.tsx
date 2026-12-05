@@ -8,7 +8,7 @@ import ConfirmSendSheet from "@/components/ConfirmSendSheet";
 import DoorView from "@/components/DoorView";
 import { DoorTile } from "@/components/DoorGrid";
 import GoalSheet from "@/components/GoalSheet";
-import PainterLoading from "@/components/PainterLoading";
+import PaintingBanner from "@/components/PaintingBanner";
 import ShareLinks from "@/components/ShareLinks";
 import StartForm from "@/components/StartForm";
 
@@ -100,8 +100,13 @@ export default function DesignPage() {
           <Board {...board} {...handlers} />
           <ConfirmSendSheet line="Dancing on the beach again, just us" photoPreviewUrl={scene} onConfirm={noop} onCancel={noop} />
         </Phone>
-        <Phone n={12} name="Painting" note="While Weave paints the scene (~40 s). 8-bit painter + progress bar.">
-          <div className="p-4"><PainterLoading /></div>
+        <Phone n={12} name="Painting" note="After sending: back on the board right away. Banner with a tiny painter while Weave paints (~40 s).">
+          <PaintingBanner partnerName="Sam" painting={1} ready={false} onView={noop} onDismiss={noop} />
+          <Board {...board} {...handlers} />
+        </Phone>
+        <Phone n={15} name="Memory ready" note="Banner turns into 'ready · View'; View shows the sender their scene.">
+          <PaintingBanner partnerName="Sam" painting={0} ready onView={noop} onDismiss={noop} />
+          <Board {...board} {...handlers} />
         </Phone>
         <Phone n={13} name="Big Event Box, closed" note="Tapped before the meet date.">
           <BigEventView title="our winter trip" open={false} daysLeft={19} people={[]} onClose={noop} />

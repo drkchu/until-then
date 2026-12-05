@@ -29,7 +29,11 @@ export async function GET(_request: Request, ctx: RouteContext<"/api/people/[id]
       .select("id, line, status, image_path, video_path, created_at")
       .eq("to_person_id", me.id)
       .order("created_at"),
-    supabase.from("doors").select("id").eq("from_person_id", me.id),
+    supabase
+      .from("doors")
+      .select("id, status, line, image_path, video_path")
+      .eq("from_person_id", me.id)
+      .order("created_at"),
   ]);
 
   const now = today(calendar.timezone);
@@ -72,7 +76,14 @@ export async function GET(_request: Request, ctx: RouteContext<"/api/people/[id]
       checkins: partnerCheckins.length,
     },
     doors: tiles,
-    sentCount: sent?.length ?? 0,
+    // Doors I sent: the sender may always see their own scene.
+    sent: (sent ?? []).map((d) => ({
+      id: d.id,
+      status: d.status,
+      line: d.line,
+      imageUrl: mediaUrl(d.image_path) ?? undefined,
+      videoUrl: mediaUrl(d.video_path) ?? undefined,
+    })),
   });
 }
 
