@@ -30,10 +30,9 @@ Sponsors:
 - No debug flags or hidden buttons in the UI. Real dates drive what is locked.
 - Every screen must work on a 390 px phone.
 - Test on the deployed Vercel URL, not just localhost.
-- Ownership: the designer works on the `design` branch and only touches `src/components/`
-  and `src/app/design/`. Derek owns `src/app/api/`, `src/lib/` and the real pages. When
-  wiring components into real pages, import them from `src/components/` and never edit
-  their styling, only the props passed in.
+- Ownership: Dishaa (designer) designs the screens and art and sends files (PNG/SVG,
+  Magic Patterns exports); she does not use the repo. Derek builds everything in code.
+  Her art goes in `public/art/` under the names she uses; components follow her designs.
 
 ## Setup
 
@@ -147,6 +146,8 @@ Resize photos in the browser to max 1280 px before upload.
   only for today's door and the countdown.
 - Press Start 2P (Google Fonts) for door numbers, countdown and headings only.
   Inter for everything else.
+- Tailwind tokens (in `globals.css`): `night`, `cream`, `evergreen`, `cranberry`, `gold`
+  colors (`bg-night`, `text-gold`, ...), `font-pixel` and `font-sans` (Inter).
 - Square tiles, 2 px borders, hard shadows, no blur or gradients.
   Locked doors: pixel padlock. Today's door: gold pulse. Opened: the scene.
 - Images use `image-rendering: pixelated`.
@@ -154,11 +155,11 @@ Resize photos in the browser to max 1280 px before upload.
 - Rendering state: small 8-bit painter sprite painting at an easel above a pixel
   progress bar. Build it in CSS/SVG; no external assets needed.
 
-## UI components (designer builds, Derek wires)
+## UI components
 
-The designer owns `src/components/` and `src/app/design/page.tsx`. Derek owns `src/app/api/`,
-`src/lib/` and the real pages. Components are presentational only: props in, callbacks out,
-no fetching, no Supabase imports. `/design` shows every component in every state with mock data.
+Built in `src/components/` from Dishaa's designs. Presentational only: props in, callbacks out,
+no fetching, no Supabase imports; the pages in `src/app/` do the fetching and pass props in.
+`/design` shows every component in every state with mock data.
 If a prop needs to change, update this section in the same commit.
 
 ```ts
