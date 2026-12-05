@@ -233,16 +233,19 @@ Chiptune prompt:
 > like the save-room theme of a retro game. Square and triangle waves, gentle tempo,
 > no vocals.
 
-Worker loop (run in Claude Code with the Figma connector, at the demo table):
-1. `curl -H "x-worker-secret: $WORKER_SECRET" $APP_URL/api/worker/doors`
-2. For each door: run Nano Banana 2.1 with the photo URL + prompt template (approve).
-3. Poll `weave_get_model_run_output` until COMPLETED.
-4. `curl -X POST -H "x-worker-secret: ..." -H "content-type: application/json"
+Worker loop. The free Weave plan allows only 2 model runs from an agent and does not run
+published tools, so a person runs the workflow in the editor and Claude does the rest:
+1. Claude lists waiting doors: `curl -H "x-worker-secret: $WORKER_SECRET" $APP_URL/api/worker/doors`
+2. In the editor (https://app.weavy.ai/flow/XUF2BhsSNM5CowYzJEL2JY): set **Photo** and
+   **The line**, then run only the **8-bit still** node (~7 credits). Not "Run all".
+3. Claude reads the output with `weave_get_workflow` (node `8-bit still`), checks it matches the
+   door's photo, and posts it:
+   `curl -X POST -H "x-worker-secret: ..." -H "content-type: application/json"
    -d '{"imageUrl":"<output url>"}' $APP_URL/api/worker/doors/<id>/scene`
 
-Visitor doors are still-only: the worker never runs the video step. Demo calendar doors
-only: run the full tool (still -> video -> chiptune -> merge) on the Weave tool page by
-hand, then post `imageUrl` and `videoUrl` through the same worker route.
+Visitor doors are still-only. Demo calendar doors only: also run **Animated loop**, **Chiptune**
+and **Loop + chiptune** in the editor, then post `imageUrl` and `videoUrl` together.
+A paid Weave plan (Starter or above) would let Claude run the models directly with `weave_run_model`.
 
 ## Build order
 
