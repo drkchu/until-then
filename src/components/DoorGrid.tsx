@@ -1,4 +1,5 @@
 import { Padlock, Star } from "./PixelIcons";
+import PixelGift, { giftColors } from "./PixelGift";
 
 export type DoorState = "locked" | "next" | "open" | "rendering";
 export type DoorTile = {
@@ -21,53 +22,75 @@ type Props = {
   onOpenBigEvent: () => void;
 };
 
-const tile = "relative border-2 border-cream hard-shadow flex items-center justify-center overflow-hidden";
+function Door({ door, onOpen }: { door: DoorTile; onOpen: () => void }) {
+  const isOpen = door.state === "open" || door.state === "rendering";
+  const isNext = door.state === "next";
+  return (
+    <div className="flex min-w-0 flex-col">
+      <button
+        onClick={onOpen}
+        aria-label={isOpen ? `Door ${door.number}: ${door.line ?? "painting"}` : `Door ${door.number}, locked`}
+        className={`relative block aspect-[3/4] w-full overflow-hidden bg-midnight active:translate-y-[2px] ${
+          isNext ? "px-border-cream pulse-gold" : "px-border"
+        }`}
+      >
+        {/* Underneath: the scene once it's painted, otherwise the lit doorway with a gift. */}
+        {door.state === "open" && door.imageUrl ? (
+          <img src={door.imageUrl} alt="" className="pixelated absolute inset-0 h-full w-full object-cover" />
+        ) : (
+          <>
+            <img src="/art/door-open.jpg" alt="" className="pixelated absolute inset-0 h-full w-full object-cover" />
+            <div className="absolute bottom-[13%] left-[59%] w-[22%]">
+              <PixelGift color={giftColors[(door.number - 1) % giftColors.length]} />
+            </div>
+          </>
+        )}
+        {/* On top: the closed door, which swings away when the door opens. */}
+        <img
+          src="/art/door-closed.jpg"
+          alt=""
+          className={`door-leaf pixelated absolute inset-0 h-full w-full object-cover ${isOpen ? "is-open" : ""}`}
+        />
+        <span className="font-pixel absolute top-2 left-2 bg-crimson px-1.5 py-1 text-[9px] leading-none text-white shadow-[2px_2px_0_0_#0A241C]">
+          {String(door.number).padStart(2, "0")}
+        </span>
+        {isNext && (
+          <span className="font-pixel absolute top-2 right-2 bg-cream px-1.5 py-1 text-[7px] leading-none text-midnight shadow-[2px_2px_0_0_#0A241C]">
+            NEXT
+          </span>
+        )}
+        {door.state === "locked" && <Padlock className="absolute right-2 bottom-2 h-5 w-5" />}
+        {isNext && <Star className="twinkle absolute right-2 bottom-2 h-5 w-5" />}
+      </button>
+      <div className="mt-3 min-h-9">
+        <p className={`font-pixel text-[8px] leading-4 ${isOpen ? "text-crimson" : "text-cream/60"}`}>
+          {door.state === "open" ? "UNLOCKED" : door.state === "rendering" ? "PAINTING..." : isNext ? "CHECK IN" : "LOCKED"}
+        </p>
+        {isOpen && <p className="font-term truncate text-lg leading-5 text-cream">{door.line}</p>}
+      </div>
+    </div>
+  );
+}
 
 export default function DoorGrid({ doors, partnerName, bigEvent, onOpenDoor, onAddMemory, onOpenBigEvent }: Props) {
   return (
-    <div className="grid grid-cols-3 gap-3">
-      {doors.map((door) => (
+    <div className="flex flex-col gap-6">
+      <div className="grid grid-cols-3 gap-x-4 gap-y-5">
+        {doors.map((door) => (
+          <Door key={door.id} door={door} onOpen={() => onOpenDoor(door.id)} />
+        ))}
         <button
-          key={door.id}
-          onClick={() => onOpenDoor(door.id)}
-          className={`${tile} aspect-[4/5] bg-pine ${door.state === "next" ? "pulse-gold" : ""}`}
+          onClick={onAddMemory}
+          className="flex aspect-[3/4] items-center justify-center border-2 border-dashed border-cream/60 p-2"
         >
-          {door.state === "open" && door.imageUrl && (
-            <img src={door.imageUrl} alt="" className="pixelated absolute inset-0 h-full w-full object-cover" />
-          )}
-          {door.state === "open" && !door.imageUrl && <span className="px-1 text-xs">{door.line}</span>}
-          {door.state === "rendering" && (
-            <>
-              <img src="/art/door-open.jpg" alt="" className="pixelated absolute inset-0 h-full w-full object-cover" />
-              <span className="relative mt-auto mb-2 bg-midnight/80 px-1 text-[10px]">Painting...</span>
-            </>
-          )}
-          {(door.state === "locked" || door.state === "next") && (
-            <>
-              <img src="/art/door-closed.jpg" alt="" className="pixelated absolute inset-0 h-full w-full object-cover" />
-              {/* number sits in the middle of the wreath */}
-              <span className="font-pixel absolute top-[39%] left-[45%] -translate-x-1/2 -translate-y-1/2 text-[10px] text-cream [text-shadow:1px_1px_0_#000]">
-                {door.number}
-              </span>
-              {door.state === "locked" && <Padlock className="absolute right-1 bottom-2 h-4 w-4" />}
-              {door.state === "next" && <Star className="twinkle absolute top-0.5 right-0.5 h-4 w-4" />}
-            </>
-          )}
-          {door.state === "open" && (
-            <span className="font-pixel absolute top-1 left-1 text-[10px] text-cream [text-shadow:1px_1px_0_#000]">
-              {door.number}
-            </span>
-          )}
+          <span className="font-term text-lg leading-5">+ Add a memory for {partnerName}</span>
         </button>
-      ))}
-      <button onClick={onAddMemory} className={`${tile} aspect-[4/5] border-dashed border-cream/60 shadow-none`}>
-        <span className="px-2 text-xs">+ Add a memory for {partnerName}</span>
-      </button>
+      </div>
       <button
         onClick={onOpenBigEvent}
-        className={`${tile} col-span-3 bg-gold py-4 text-midnight ${bigEvent.open ? "pulse-gold" : ""}`}
+        className={`px-border bg-gold py-4 text-midnight ${bigEvent.open ? "pulse-gold" : ""}`}
       >
-        <span className="font-pixel flex items-center gap-2 text-xs uppercase">
+        <span className="font-pixel flex items-center justify-center gap-2 text-xs uppercase">
           <Star className="twinkle h-4 w-4" />
           {bigEvent.open ? `Open: ${bigEvent.title}!` : `Big Event Box · ${bigEvent.daysLeft} days`}
           <Star className="twinkle h-4 w-4" />

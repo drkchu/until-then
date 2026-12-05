@@ -8,6 +8,7 @@
   --color-gold: #f2c14e;
   --font-sans: var(--font-inter);
   --font-pixel: var(--font-press-start);
+  --font-term: var(--font-vt323);
 }
 
 .pixelated {
@@ -78,4 +79,39 @@
 }
 .rattle {
   animation: rattle 150ms steps(2) 3;
+}
+
+/* From Dishaa's Magic Patterns export: hard stepped pixel borders and a snowy background. */
+.px-border {
+  box-shadow:
+    0 -4px 0 0 #0a241c,
+    0 4px 0 0 #0a241c,
+    -4px 0 0 0 #0a241c,
+    4px 0 0 0 #0a241c,
+    0 8px 0 0 rgba(0, 0, 0, 0.45);
+}
+.px-border-cream {
+  box-shadow:
+    0 -4px 0 0 #f4ead7,
+    0 4px 0 0 #f4ead7,
+    -4px 0 0 0 #f4ead7,
+    4px 0 0 0 #f4ead7;
+}
+.snow-bg {
+  background-color: #0a241c;
+  background-image:
+    radial-gradient(#1c3e35 2px, transparent 2px),
+    radial-gradient(rgba(244, 234, 215, 0.12) 1px, transparent 1px);
+  background-size: 48px 48px, 24px 24px;
+  background-position: 0 0, 12px 12px;
+}
+
+/* Closed door wipes toward its hinge in 6 hard frames. */
+.door-leaf {
+  clip-path: inset(0% 0% 0% 0%);
+  transition: clip-path 280ms steps(6), opacity 40ms steps(1) 240ms;
+}
+.door-leaf.is-open {
+  clip-path: inset(0% 76% 0% 0%);
+  opacity: 0;
 }

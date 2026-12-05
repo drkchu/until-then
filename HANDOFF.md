@@ -158,8 +158,12 @@ Resize photos in the browser to max 1280 px before upload.
   Inter for everything else.
 - Tailwind tokens (in `globals.css`): `midnight`, `cream`, `pine`, `crimson`, `gold`
   colors (`bg-midnight`, `text-gold`, ...), `font-pixel` and `font-sans` (Inter).
-- Moodboard pieces (`src/components/`): Dishaa's door art for door tiles (`public/art/door-closed.jpg` locked/next,
-  `door-open.jpg` painting),
+- Moodboard pieces (`src/components/`): Dishaa's Magic Patterns door (adapted from `door-open-close-calendar.zip`, no
+  framer-motion): each tile layers `public/art/door-closed.jpg` over the lit doorway
+  (`door-open.jpg` + `PixelGift` sprite, or the scene once painted); opening wipes the door
+  toward its hinge in 6 hard CSS steps (`.door-leaf`). Crimson number plaque, cream "NEXT"
+  badge, "UNLOCKED"/line label under each tile, stepped `.px-border`, `.snow-bg` background,
+  VT323 (`font-term`) for game text, "Player 1 · name" and a segmented "GIFTS CLAIMED" bar,
   cream taped UI cards (`Card`, `ProgressBar`), pixel icons (`PixelIcons`: padlock, star,
   heart, holly, glowing open door). Countdown is a cream sign with holly. Board shows a
   "Meetup in N days • X/Y doors unlocked" card. Check-in shows "DOOR 0N • LOCKED" and
