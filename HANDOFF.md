@@ -158,7 +158,8 @@ Resize photos in the browser to max 1280 px before upload.
   Inter for everything else.
 - Tailwind tokens (in `globals.css`): `midnight`, `cream`, `pine`, `crimson`, `gold`
   colors (`bg-midnight`, `text-gold`, ...), `font-pixel` and `font-sans` (Inter).
-- Moodboard pieces (`src/components/`): pixel Christmas doors in 4 styles (`ChristmasDoor`),
+- Moodboard pieces (`src/components/`): Dishaa's door art for door tiles (`public/art/door-closed.jpg` locked/next,
+  `door-open.jpg` painting),
   cream taped UI cards (`Card`, `ProgressBar`), pixel icons (`PixelIcons`: padlock, star,
   heart, holly, glowing open door). Countdown is a cream sign with holly. Board shows a
   "Meetup in N days • X/Y doors unlocked" card. Check-in shows "DOOR 0N • LOCKED" and
