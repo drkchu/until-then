@@ -12,8 +12,13 @@ export const supabase = createClient(url, serviceKey, {
   auth: { persistSession: false },
 });
 
-export const MEDIA_BUCKET = "media";
+export const media = supabase.storage.from("media");
 
-export function mediaUrl(path: string): string {
-  return supabase.storage.from(MEDIA_BUCKET).getPublicUrl(path).data.publicUrl;
+export function mediaUrl(path: string | null): string | null {
+  return path ? media.getPublicUrl(path).data.publicUrl : null;
+}
+
+export function isWorker(request: Request): boolean {
+  const secret = process.env.WORKER_SECRET;
+  return !!secret && request.headers.get("x-worker-secret") === secret;
 }
