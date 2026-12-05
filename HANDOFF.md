@@ -162,8 +162,10 @@ Resize photos in the browser to max 1280 px before upload.
   cream taped UI cards (`Card`, `ProgressBar`), pixel icons (`PixelIcons`: padlock, star,
   heart, holly, glowing open door). Countdown is a cream sign with holly. Board shows a
   "Meetup in N days • X/Y doors unlocked" card. Check-in shows "DOOR 0N • LOCKED" and
-  "? SECRET GIFT FROM <friend>". A check-in that opens a door shows "GOAL HIT! • UNLOCKED"
-  (`UnlockFlash`, 1.6 s) before the door view.
+  "? SECRET GIFT FROM <friend>". A check-in that opens a door plays the unlock animation
+  (`UnlockFlash`, 2.2 s): Dishaa's closed door (`public/art/door-closed.jpg`) rattles, then
+  swaps to the open door in warm light (`public/art/door-open.jpg`) with "GOAL HIT! • UNLOCKED",
+  then the door view opens.
 - Hard shadows, no blur or gradients.
   Locked doors: padlock. Next door: gold pulse + twinkling star. Painting: door ajar. Opened: the scene.
 - Images use `image-rendering: pixelated`.

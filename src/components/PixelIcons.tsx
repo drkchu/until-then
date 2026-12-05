@@ -36,18 +36,3 @@ export function Padlock({ className = "h-6 w-6" }: IconProps) {
     </svg>
   );
 }
-
-// "Goal hit! Unlocked": an open door with light pouring out.
-export function OpenDoorGlow({ className = "h-16 w-16" }: IconProps) {
-  return (
-    <svg viewBox="0 0 16 16" className={`pixelated ${className}`} {...svg}>
-      <g className="glow">
-        <path d="M2 2h12v12H2z" fill="#f2c14e" opacity="0.35" />
-      </g>
-      <path d="M5 3h6v11H5z" fill="#fff3c4" />
-      <path d="M4 2h8v1H4zM4 3h1v11H4zM11 3h1v11h-1z" fill="#5a3a1e" />
-      <path d="M5 3h2v11H5z" fill="#8b5a2b" />
-      <path d="M6 8h1v1H6z" fill="#f2c14e" />
-    </svg>
-  );
-}

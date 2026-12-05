@@ -71,3 +71,11 @@
 .pop-in {
   animation: pop-in 300ms steps(3) both;
 }
+
+@keyframes rattle {
+  25% { transform: translateX(-3px); }
+  75% { transform: translateX(3px); }
+}
+.rattle {
+  animation: rattle 150ms steps(2) 3;
+}

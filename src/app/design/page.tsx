@@ -83,7 +83,7 @@ export default function DesignPage() {
           <Board {...board} {...handlers} />
           <CheckInSheet goal={me.goal} doorNumber={4} fromName="Sam" doorsOpened={3} doorsWaiting={2} onSubmit={noop} onClose={noop} />
         </Phone>
-        <Phone n={7} name="Goal hit! Unlocked" note="Right after a check-in: glowing door for 1.6 s, then the door opens.">
+        <Phone n={7} name="Goal hit! Unlocked" note="Right after a check-in: the closed door rattles, swings open into light (2.2 s), then the memory opens.">
           <Board {...board} {...handlers} />
           <UnlockFlash onDone={noop} />
         </Phone>

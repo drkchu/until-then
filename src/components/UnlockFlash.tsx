@@ -1,21 +1,31 @@
 "use client";
 
-import { useEffect } from "react";
-import Card from "./Card";
-import { OpenDoorGlow } from "./PixelIcons";
+import { useEffect, useState } from "react";
 
-// "Goal hit! Unlocked" moment shown between check-in and the door opening.
+// "Goal hit! Unlocked": the closed door rattles, then swings open into warm light.
 export default function UnlockFlash({ onDone }: { onDone: () => void }) {
+  const [open, setOpen] = useState(false);
+
   useEffect(() => {
-    const timer = setTimeout(onDone, 1600);
-    return () => clearTimeout(timer);
+    const swing = setTimeout(() => setOpen(true), 600);
+    const done = setTimeout(onDone, 2200);
+    return () => {
+      clearTimeout(swing);
+      clearTimeout(done);
+    };
   }, [onDone]);
+
   return (
-    <div className="fixed inset-0 z-30 flex items-center justify-center bg-black/70">
-      <Card className="pop-in flex w-64 flex-col items-center gap-3 py-6">
-        <p className="font-pixel text-xs">GOAL HIT! • UNLOCKED</p>
-        <OpenDoorGlow className="h-20 w-20" />
-      </Card>
+    <div className="fixed inset-0 z-30 flex flex-col items-center justify-center gap-4 bg-black/80 p-6">
+      <div className={`relative w-64 max-w-full ${open ? "" : "rattle"}`}>
+        <img
+          src={open ? "/art/door-open.jpg" : "/art/door-closed.jpg"}
+          alt={open ? "The door swings open" : "A closed Christmas door"}
+          className="pixelated w-full border-4 border-cream hard-shadow"
+        />
+        {open && <div className="glow pointer-events-none absolute inset-0 bg-gold/20" />}
+      </div>
+      <p className={`font-pixel text-sm text-gold ${open ? "pop-in" : "invisible"}`}>GOAL HIT! • UNLOCKED</p>
     </div>
   );
 }
