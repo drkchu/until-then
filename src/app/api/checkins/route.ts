@@ -1,4 +1,4 @@
-import { today } from "@/lib/dates";
+import { addDays, today } from "@/lib/dates";
 import { supabase } from "@/lib/supabase";
 
 export async function POST(request: Request) {
@@ -15,14 +15,17 @@ export async function POST(request: Request) {
   if (!me) return Response.json({ error: "Not found" }, { status: 404 });
   const { timezone } = me.calendars as unknown as { timezone: string };
 
-  const { error } = await supabase
-    .from("checkins")
-    .insert({ person_id: me.id, day: today(timezone), note: String(note).trim() });
-  // Only until supabase/migrate-no-daily-limit.sql has run on the database.
-  if (error?.code === "23505") {
-    return Response.json({ error: "Already checked in today" }, { status: 409 });
+  // No daily limit. If the database still has the old one-per-day constraint
+  // (supabase/migrate-no-daily-limit.sql not run), file extra check-ins on earlier free days.
+  let day = today(timezone);
+  for (let attempt = 0; ; attempt++) {
+    const { error } = await supabase.from("checkins").insert({ person_id: me.id, day, note: String(note).trim() });
+    if (!error) break;
+    if (error.code !== "23505" || attempt > 60) {
+      return Response.json({ error: error.message }, { status: 500 });
+    }
+    day = addDays(day, -1);
   }
-  if (error) return Response.json({ error: error.message }, { status: 500 });
 
   // The door this check-in opened: door N for check-in N, if the partner has made it yet.
   const { count } = await supabase
