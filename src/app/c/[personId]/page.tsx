@@ -1,10 +1,10 @@
 import { Suspense } from "react";
-import SendMemory from "./SendMemory";
+import BoardPage from "./BoardPage";
 
 export default function CalendarPage() {
   return (
     <Suspense>
-      <SendMemory />
+      <BoardPage />
     </Suspense>
   );
 }

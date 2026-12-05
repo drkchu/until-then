@@ -11,7 +11,7 @@ export default function DoorView({ imageUrl, videoUrl, line, fromName, sentAt, o
   const date = new Date(sentAt).toLocaleDateString(undefined, { month: "short", day: "numeric" });
   return (
     <div className="fixed inset-0 z-20 flex justify-center bg-night">
-      <div className="door-open flex w-full max-w-[480px] flex-col">
+      <div className="door-open flex w-full max-w-[480px] flex-col overflow-y-auto">
         {videoUrl ? (
           <video
             src={videoUrl}
