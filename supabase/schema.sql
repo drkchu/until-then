@@ -1,8 +1,7 @@
 create table calendars (
   id uuid primary key default gen_random_uuid(),
   title text not null,               -- "our winter trip"
-  start_date date not null,
-  meet_date date not null,
+  meet_date date not null,           -- the Big Event Box opens on this day
   timezone text not null,            -- from the creator's browser, e.g. America/Vancouver
   created_at timestamptz default now()
 );
@@ -11,13 +10,12 @@ create table people (
   id uuid primary key default gen_random_uuid(),  -- private link token
   calendar_id uuid not null references calendars(id) on delete cascade,
   name text not null,
-  goal text
+  goal text                          -- each person sets their own
 );
 
 create table doors (
   id uuid primary key default gen_random_uuid(),
   calendar_id uuid not null references calendars(id) on delete cascade,
-  day date not null,
   from_person_id uuid not null references people(id),
   to_person_id uuid not null references people(id),
   line text not null,
@@ -26,8 +24,7 @@ create table doors (
   video_path text,                   -- media/memories/<doorId>.mp4 (loop + chiptune)
   status text not null default 'rendering'
     check (status in ('rendering', 'ready', 'failed')),
-  created_at timestamptz default now(),
-  unique (to_person_id, day)
+  created_at timestamptz default now()  -- door order: oldest first
 );
 
 create table checkins (

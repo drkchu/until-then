@@ -13,7 +13,8 @@ same commit that makes them.
 Until Then is a shared advent calendar for two people apart. It counts down to the
 day they meet. Each door holds an 8-bit pixel-art "future memory" one person made
 for the other from a photo and one line ("Dancing on the beach again, just us").
-Logging a one-line check-in on your own goal opens today's door.
+Logging a one-line check-in on your own goal opens your next door. A Big Event Box
+opens on the day you meet.
 
 Sponsors:
 - **Figma Weave** (target prize): makes every scene. Photo + line -> 8-bit still ->
@@ -40,6 +41,7 @@ Sponsors:
 2. `npm install @supabase/supabase-js`
 3. Push to GitHub, import into Vercel, confirm the live URL loads on a phone.
 4. Supabase: new project -> SQL editor -> run `supabase/schema.sql`.
+   (An existing database from before ordered doors: run `supabase/migrate-flexible-doors.sql`.)
    Storage -> new bucket `media`, **public**.
 5. Env vars (Vercel + `.env.local`; template in `.env.example`):
    - `SUPABASE_URL` = Project Settings -> API -> Project URL
@@ -54,8 +56,7 @@ Canonical copy: `supabase/schema.sql`. Keep this block identical when the schema
 create table calendars (
   id uuid primary key default gen_random_uuid(),
   title text not null,               -- "our winter trip"
-  start_date date not null,
-  meet_date date not null,
+  meet_date date not null,           -- the Big Event Box opens on this day
   timezone text not null,            -- from the creator's browser, e.g. America/Vancouver
   created_at timestamptz default now()
 );
@@ -64,13 +65,12 @@ create table people (
   id uuid primary key default gen_random_uuid(),  -- private link token
   calendar_id uuid not null references calendars(id) on delete cascade,
   name text not null,
-  goal text
+  goal text                          -- each person sets their own
 );
 
 create table doors (
   id uuid primary key default gen_random_uuid(),
   calendar_id uuid not null references calendars(id) on delete cascade,
-  day date not null,
   from_person_id uuid not null references people(id),
   to_person_id uuid not null references people(id),
   line text not null,
@@ -79,8 +79,7 @@ create table doors (
   video_path text,                   -- media/memories/<doorId>.mp4 (loop + chiptune)
   status text not null default 'rendering'
     check (status in ('rendering', 'ready', 'failed')),
-  created_at timestamptz default now(),
-  unique (to_person_id, day)
+  created_at timestamptz default now()  -- door order: oldest first
 );
 
 create table checkins (
@@ -103,25 +102,31 @@ alter table checkins enable row level security;
 
 - **Today** = the current date in `calendars.timezone`:
   `new Intl.DateTimeFormat('en-CA', { timeZone }).format(new Date())` -> `YYYY-MM-DD`.
-- **Days** run from `start_date` to `meet_date`. Doors grow as memories are added: no fixed
-  slot per day. Each new door gets the earliest day from today (or `start_date`) to
-  `meet_date` with no door for that recipient, so there is at most one door per recipient per day.
-- **Unlock rule** for a door addressed to you:
-  - `day < today` -> open
-  - `day == today` -> open only if you have a check-in for today
-  - `day > today` -> locked
-- A door only shows art when `status = 'ready'`. If `video_path` is set, the door
-  view plays the video (muted autoplay loop, tap for sound); otherwise it shows the still.
+- **Doors** are an ordered list per recipient (oldest `created_at` first). They grow as the
+  partner adds memories; there is no fixed count and no date on a door.
+- **Check-ins** open doors: at most one per person per day. Your door N is open once you
+  have N check-ins, so a door needs the previous one opened first. A check-in made before
+  the next door exists is kept, and that door opens as soon as it arrives.
+- **Next door**: the first unopened door, shown gold when you haven't checked in today.
+- A door's line, scene and sender are secret until it is open. It only shows art when
+  `status = 'ready'`. If `video_path` is set, the door view plays the video (muted autoplay
+  loop, tap for sound); otherwise it shows the still.
+- **Big Event Box** sits at the end of the grid with the countdown and opens on `meet_date`:
+  a celebration screen with the title, both names and how many doors each opened.
+- **Goals**: one per person, set by that person. The creator sets theirs at Start; the
+  partner is asked for theirs the first time they open their link.
+- Later, if there is time: cheer/nudge your partner, streaks, adjusting the plan.
 
 ## API routes
 
 | Route | Body / params | Does |
 | --- | --- | --- |
-| `POST /api/calendars` | `{ title, startDate, meetDate, timezone, me: {name, goal}, them: {name, goal} }` | Creates calendar + 2 people. Returns `{ myLink, theirLink }` |
-| `GET /api/people/[id]` | | Calendar, both people, my doors (with unlocked flag), today's check-in state |
-| `POST /api/doors` | multipart: `personId`, `line`, `photo` | Assigns the next free day (see Core rules), saves photo to `media/photos/<doorId>.jpg`, creates door as `rendering`, returns `{ doorId, day }`. 409 `calendar is full` if no day is left |
-| `GET /api/doors/[id]` | | Door status + public image/video URLs. Browser polls every 3 s while rendering |
-| `POST /api/checkins` | `{ personId, note }` | Records today's check-in, returns today's door |
+| `POST /api/calendars` | `{ title, meetDate, timezone, me: {name, goal}, them: {name} }` | Creates calendar + 2 people. Returns `{ myLink, theirLink }` |
+| `GET /api/people/[id]` | | Calendar (title, daysLeft, bigEventOpen), me, partner, my doors with state (see UI components), sent count |
+| `PATCH /api/people/[id]` | `{ goal }` | Sets this person's own goal |
+| `POST /api/doors` | multipart: `personId`, `line`, `photo` | Saves photo to `media/photos/<doorId>.jpg`, creates a door for the partner as `rendering`, returns `{ doorId }` |
+| `GET /api/doors/[id]` | | Door status + public image/video URLs. The sender polls every 3 s while rendering |
+| `POST /api/checkins` | `{ personId, note }` | Records today's check-in (409 if already done today), returns `{ openedDoorId }` (null if no door was waiting) |
 | `GET /api/worker/doors` | header `x-worker-secret` | Doors with `status = 'rendering'`: `{ id, line, photoUrl }` |
 | `POST /api/worker/doors/[id]/scene` | header `x-worker-secret`, `{ imageUrl?, videoUrl?, failed? }` | Server downloads the URL(s), stores them in `media/`, sets paths, marks `ready` (or `failed`) |
 
@@ -129,27 +134,29 @@ Resize photos in the browser to max 1280 px before upload.
 
 ## Pages
 
-- `/` Start: your name, their name, meeting date, what it's for, your goal ->
+- `/` Start: your name, their name, the date you meet, what it's for, your goal ->
   creates the calendar -> Share screen with both links (copy buttons).
-- `/c/[personId]` Calendar: pixel countdown ("18 DAYS UNTIL OUR WINTER TRIP"),
-  goal strip for both people with today's check-in status, door grid.
-- Check-in bottom sheet: your goal, one-line input, "Check in and open".
-- Add a memory: "Add a memory" tile at the end of the grid -> photo + one line for the
-  other person -> "Send this memory?" confirm sheet -> 8-bit painter animation until ready.
-  The server picks the day.
-- Door view: full-bleed scene or video, the line as caption, who it's from, the date.
+- `/c/[personId]` Board: pixel countdown ("18 DAYS UNTIL OUR WINTER TRIP"), goal strip for
+  both people with today's check-in, door grid, "Add a memory" tile, Big Event Box.
+  If you have no goal yet, ask for it first.
+- Tap a locked door: check-in sheet with your goal and doors opened so far, one-line note,
+  "Check in and open". Opens your next door.
+- Tap an open door: door view (scene or video, the line, who it's from, when it was sent).
+- Add a memory: photo + one line (a memory or a date/activity idea) for your partner ->
+  "Send this memory?" confirm sheet -> 8-bit painter animation until ready.
+- Big Event Box: before the meet date shows the countdown; on it, the celebration screen.
 
 ## Design
 
 - Cozy 8-bit game look. Night navy `#1B1F3B` background, cream `#F6EFE4` text,
   evergreen `#2E6B4F` locked doors, cranberry `#C8384B` buttons, gold `#F2C14E`
-  only for today's door and the countdown.
+  only for the next door, the countdown and the Big Event Box.
 - Press Start 2P (Google Fonts) for door numbers, countdown and headings only.
   Inter for everything else.
 - Tailwind tokens (in `globals.css`): `night`, `cream`, `evergreen`, `cranberry`, `gold`
   colors (`bg-night`, `text-gold`, ...), `font-pixel` and `font-sans` (Inter).
 - Square tiles, 2 px borders, hard shadows, no blur or gradients.
-  Locked doors: pixel padlock. Today's door: gold pulse. Opened: the scene.
+  Locked doors: pixel padlock. Next door: gold pulse. Opened: the scene.
 - Images use `image-rendering: pixelated`.
 - Door opens with a stepped animation (~400 ms, `steps()` easing).
 - Rendering state: small 8-bit painter sprite painting at an easel above a pixel
@@ -163,18 +170,26 @@ no fetching, no Supabase imports; the pages in `src/app/` do the fetching and pa
 If a prop needs to change, update this section in the same commit.
 
 ```ts
-type DoorState = "locked" | "today" | "open" | "rendering";
-type DoorTile = { day: string; dayNumber: number; state: DoorState; imageUrl?: string; fromName?: string };
+type DoorState = "locked" | "next" | "open" | "rendering";
+// line, imageUrl, videoUrl and fromName are only set once the door is open.
+type DoorTile = { id: string; number: number; state: DoorState; line?: string;
+                  imageUrl?: string; videoUrl?: string; fromName?: string; sentAt: string };
 
 <Countdown daysLeft={number} title={string} />
-<GoalStrip people={{ name: string; goal: string; checkedInToday: boolean }[]} />
-// Real doors only, plus one "Add a memory" tile at the end.
-<DoorGrid doors={DoorTile[]} onOpenDoor={(day) => void} onAddMemory={() => void} />
-<CheckInSheet goal={string} onSubmit={(note) => void} onClose={() => void} submitting?={boolean} error?={string} />
-<AddDoorForm onSubmit={({ line, photo }) => void} submitting?={boolean} error?={string} />
+<GoalStrip people={{ name: string; goal: string | null; checkedInToday: boolean }[]} />
+// Doors, then an "Add a memory" tile, then the Big Event Box.
+<DoorGrid doors={DoorTile[]} partnerName={string} bigEvent={{ title: string; daysLeft: number; open: boolean }}
+          onOpenDoor={(id) => void} onAddMemory={() => void} onOpenBigEvent={() => void} />
+<GoalSheet onSubmit={(goal) => void} submitting?={boolean} error?={string} />
+<CheckInSheet goal={string} doorsOpened={number} doorsWaiting={number} checkedInToday={boolean}
+              onSubmit={(note) => void} onClose={() => void} submitting?={boolean} error?={string} />
+<AddDoorForm partnerName={string} onSubmit={({ line, photo }) => void} onCancel={() => void} />
 <ConfirmSendSheet line={string} photoPreviewUrl={string} onConfirm onCancel submitting?={boolean} error?={string} />
 <PainterLoading />
-<DoorView imageUrl={string} videoUrl={string | undefined} line={string} fromName={string} day={string} onClose={() => void} />
+<DoorView imageUrl={string | undefined} videoUrl={string | undefined} line={string} fromName={string}
+          sentAt={string} onClose={() => void} />
+<BigEventView title={string} open={boolean} daysLeft={number}
+              people={{ name: string; doorsOpened: number }[]} onClose={() => void} />
 <ShareLinks myLink={string} theirLink={string} />
 ```
 
@@ -227,12 +242,12 @@ hand, then post `imageUrl` and `videoUrl` through the same worker route.
 3. Calendars, people, private links, door grid with unlock rule.
 4. Drop in the Magic Patterns screens.
 5. **12:40 checkpoint:** must-haves work end to end on the live URL.
-6. Check-ins that unlock today's door, door-opening animation, painter animation.
+6. Check-ins that open the next door, door-opening animation, painter animation.
 7. 1:25 demo content: seed our calendar (start Dec 1) with pre-made animated doors;
    QR code to the live URL.
 8. **1:50 code freeze.** Record video, submit Devpost, set up table.
 
 ## Cut list if behind
 
-- Drop check-in lock (show check-ins as text).
+- Drop check-in lock (all doors open; show check-ins as text).
 - Hardcode one calendar instead of the Start flow.
