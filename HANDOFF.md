@@ -10,8 +10,8 @@ same commit that makes them.
 
 ## What we're building
 
-Until Then is a shared advent calendar for two people apart. It counts down to the
-day they meet. Each door holds an 8-bit pixel-art "future memory" one person made
+Until Then is a shared advent calendar for two friends. It counts down to the
+day they meet up. Each door holds an 8-bit pixel-art "future memory" one person made
 for the other from a photo and one line ("Dancing on the beach again, just us").
 Logging a one-line check-in on your own goal opens your next door. A Big Event Box
 opens on the day you meet.
@@ -103,7 +103,7 @@ alter table checkins enable row level security;
 - **Today** = the current date in `calendars.timezone`:
   `new Intl.DateTimeFormat('en-CA', { timeZone }).format(new Date())` -> `YYYY-MM-DD`.
 - **Doors** are an ordered list per recipient (oldest `created_at` first). They grow as the
-  partner adds memories; there is no fixed count and no date on a door.
+  friend adds memories; there is no fixed count and no date on a door.
 - **Check-ins** open doors: at most one per person per day. Your door N is open once you
   have N check-ins, so a door needs the previous one opened first. A check-in made before
   the next door exists is kept, and that door opens as soon as it arrives.
@@ -114,8 +114,8 @@ alter table checkins enable row level security;
 - **Big Event Box** sits at the end of the grid with the countdown and opens on `meet_date`:
   a celebration screen with the title, both names and how many doors each opened.
 - **Goals**: one per person, set by that person. The creator sets theirs at Start; the
-  partner is asked for theirs the first time they open their link.
-- Later, if there is time: cheer/nudge your partner, streaks, adjusting the plan.
+  friend is asked for theirs the first time they open their link.
+- Later, if there is time: cheer/nudge your friend, streaks, adjusting the plan.
 
 ## API routes
 
@@ -124,7 +124,7 @@ alter table checkins enable row level security;
 | `POST /api/calendars` | `{ title, meetDate, timezone, me: {name, goal}, them: {name} }` | Creates calendar + 2 people. Returns `{ myLink, theirLink }` |
 | `GET /api/people/[id]` | | Calendar (title, daysLeft, bigEventOpen), me, partner, my doors with state (see UI components), doors I sent with status and scene |
 | `PATCH /api/people/[id]` | `{ goal }` | Sets this person's own goal |
-| `POST /api/doors` | multipart: `personId`, `line`, `photo` | Saves photo to `media/photos/<doorId>.jpg`, creates a door for the partner as `rendering`, returns `{ doorId }` |
+| `POST /api/doors` | multipart: `personId`, `line`, `photo` | Saves photo to `media/photos/<doorId>.jpg`, creates a door for the friend as `rendering`, returns `{ doorId }` |
 | `GET /api/doors/[id]` | | Door status + public image/video URLs. The sender polls every 3 s while rendering |
 | `POST /api/checkins` | `{ personId, note }` | Records today's check-in (409 if already done today), returns `{ openedDoorId }` (null if no door was waiting) |
 | `GET /api/worker/doors` | header `x-worker-secret` | Doors with `status = 'rendering'`: `{ id, line, photoUrl }` |
@@ -142,7 +142,7 @@ Resize photos in the browser to max 1280 px before upload.
 - Tap a locked door: check-in sheet with your goal and doors opened so far, one-line note,
   "Check in and open". Opens your next door.
 - Tap an open door: door view (scene or video, the line, who it's from, when it was sent).
-- Add a memory: photo + one line (a memory or a date/activity idea) for your partner ->
+- Add a memory: photo + one line (a memory or an activity idea) for your friend ->
   "Send this memory?" confirm sheet -> straight back to the board. A banner with a small
   8-bit painter says it is painting; it never blocks the app. When ready the banner says
   "ready · View", which shows the sender their scene.
@@ -150,13 +150,14 @@ Resize photos in the browser to max 1280 px before upload.
 
 ## Design
 
-- Cozy 8-bit game look. Night navy `#1B1F3B` background, cream `#F6EFE4` text,
-  evergreen `#2E6B4F` locked doors, cranberry `#C8384B` buttons, gold `#F2C14E`
-  only for the next door, the countdown and the Big Event Box.
+- Cozy 8-bit Christmas game look, for friends (not couples). Moodboard: crimson red
+  `#B12426` buttons, forest pine `#1C3E35` locked doors, dark midnight green `#0A241C`
+  background, warm cream `#F4EAD7` text and frames, gold `#F2C14E` only for the next door,
+  the countdown and the Big Event Box.
 - Press Start 2P (Google Fonts) for door numbers, countdown and headings only.
   Inter for everything else.
-- Tailwind tokens (in `globals.css`): `night`, `cream`, `evergreen`, `cranberry`, `gold`
-  colors (`bg-night`, `text-gold`, ...), `font-pixel` and `font-sans` (Inter).
+- Tailwind tokens (in `globals.css`): `midnight`, `cream`, `pine`, `crimson`, `gold`
+  colors (`bg-midnight`, `text-gold`, ...), `font-pixel` and `font-sans` (Inter).
 - Square tiles, 2 px borders, hard shadows, no blur or gradients.
   Locked doors: pixel padlock. Next door: gold pulse. Opened: the scene.
 - Images use `image-rendering: pixelated`.

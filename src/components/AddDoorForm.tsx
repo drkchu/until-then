@@ -33,7 +33,7 @@ export default function AddDoorForm({ partnerName, onSubmit, onCancel }: Props) 
           maxLength={120}
           value={line}
           onChange={(e) => setLine(e.target.value)}
-          placeholder="Dancing on the beach again, just us"
+          placeholder="Hot chocolate by the tree, like last year"
           className="border-2 border-cream bg-transparent p-3"
         />
         <Button disabled={!photo}>Next</Button>

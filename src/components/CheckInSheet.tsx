@@ -46,7 +46,7 @@ export default function CheckInSheet(props: Props) {
               placeholder="What did you do today?"
               className="border-2 border-cream bg-transparent p-3"
             />
-            {error && <p className="text-sm text-cranberry">{error}</p>}
+            {error && <p className="text-sm text-crimson">{error}</p>}
             <Button disabled={submitting}>{submitting ? "Checking in..." : "Check in and open"}</Button>
           </form>
         )}

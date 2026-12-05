@@ -7,13 +7,13 @@ const pixel = Press_Start_2P({ variable: "--font-press-start", weight: "400", su
 
 export const metadata: Metadata = {
   title: "Until Then",
-  description: "A shared advent calendar for two people apart, counting down to the day you meet.",
+  description: "A shared advent calendar for two friends: hit your goals to open the doors your friend made you.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${inter.variable} ${pixel.variable} h-full antialiased`}>
-      <body className="flex min-h-full flex-col bg-night font-sans text-cream">{children}</body>
+      <body className="flex min-h-full flex-col bg-midnight font-sans text-cream">{children}</body>
     </html>
   );
 }

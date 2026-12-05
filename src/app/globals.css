@@ -1,10 +1,10 @@
 @import "tailwindcss";
 
 @theme inline {
-  --color-night: #1b1f3b;
-  --color-cream: #f6efe4;
-  --color-evergreen: #2e6b4f;
-  --color-cranberry: #c8384b;
+  --color-midnight: #0a241c;
+  --color-cream: #f4ead7;
+  --color-pine: #1c3e35;
+  --color-crimson: #b12426;
   --color-gold: #f2c14e;
   --font-sans: var(--font-inter);
   --font-pixel: var(--font-press-start);

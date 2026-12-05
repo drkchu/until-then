@@ -14,7 +14,7 @@ function LinkRow({ label, link }: { label: string; link: string }) {
             navigator.clipboard.writeText(link);
             setCopied(true);
           }}
-          className="border-2 border-black bg-cranberry px-3 hard-shadow"
+          className="border-2 border-black bg-crimson px-3 hard-shadow"
         >
           {copied ? "Copied" : "Copy"}
         </button>
@@ -28,7 +28,7 @@ export default function ShareLinks({ myLink, theirLink }: { myLink: string; thei
     <div className="flex flex-col gap-4">
       <LinkRow label="Send this to them" link={theirLink} />
       <LinkRow label="Your link (keep it)" link={myLink} />
-      <a href={myLink} className="border-2 border-black bg-cranberry py-3 text-center font-semibold hard-shadow">
+      <a href={myLink} className="border-2 border-black bg-crimson py-3 text-center font-semibold hard-shadow">
         Open our calendar
       </a>
     </div>

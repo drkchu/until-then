@@ -17,8 +17,8 @@ const scene =
   "data:image/svg+xml," +
   encodeURIComponent(
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 6 8" shape-rendering="crispEdges">
-      <rect width="6" height="5" fill="#f2c14e"/><rect y="5" width="6" height="3" fill="#2e6b4f"/>
-      <rect x="1" y="3" width="1" height="3" fill="#c8384b"/><rect x="4" y="3" width="1" height="3" fill="#1b1f3b"/>
+      <rect width="6" height="5" fill="#f2c14e"/><rect y="5" width="6" height="3" fill="#1c3e35"/>
+      <rect x="1" y="3" width="1" height="3" fill="#b12426"/><rect x="4" y="3" width="1" height="3" fill="#0a241c"/>
     </svg>`,
   );
 
@@ -33,7 +33,7 @@ const doors: DoorTile[] = [
 const me = { name: "Alex", goal: "Gym every day", checkedInToday: false };
 const partner = { name: "Sam", goal: "Read 20 pages", checkedInToday: true };
 const noop = () => {};
-const board = { title: "our winter trip", daysLeft: 19, bigEventOpen: false, me, partner, doors };
+const board = { title: "our ski trip", daysLeft: 19, bigEventOpen: false, me, partner, doors };
 const handlers = { onOpenDoor: noop, onAddMemory: noop, onOpenBigEvent: noop };
 
 function Phone({ n, name, note, children }: { n: number; name: string; note: string; children: React.ReactNode }) {
@@ -44,7 +44,7 @@ function Phone({ n, name, note, children }: { n: number; name: string; note: str
       </h2>
       <p className="min-h-10 text-sm text-cream/70">{note}</p>
       {/* transform makes fixed-position sheets stay inside the frame */}
-      <div className="relative h-[760px] overflow-y-auto border-2 border-cream/40 bg-night [transform:translateZ(0)]">
+      <div className="relative h-[760px] overflow-y-auto border-2 border-cream/40 bg-midnight [transform:translateZ(0)]">
         {children}
       </div>
     </section>
@@ -68,7 +68,7 @@ export default function DesignPage() {
         <Phone n={2} name="Share" note="After Start: send their link, keep yours.">
           <div className="p-4"><ShareLinks myLink="until-then.app/c/alex-private-link" theirLink="until-then.app/c/sam-private-link" /></div>
         </Phone>
-        <Phone n={3} name="Set your goal" note="Partner's first visit: they set their own goal.">
+        <Phone n={3} name="Set your goal" note="Your friend's first visit: they set their own goal.">
           <Board {...board} doors={[]} me={{ ...me, goal: null }} {...handlers} />
           <GoalSheet onSubmit={noop} />
         </Phone>
@@ -78,7 +78,7 @@ export default function DesignPage() {
         <Phone n={5} name="Board, checked in" note="Already checked in today: no gold door until tomorrow.">
           <Board {...board} me={{ ...me, checkedInToday: true }} doors={doors.map((d) => (d.state === "next" ? { ...d, state: "locked" } : d))} {...handlers} />
         </Phone>
-        <Phone n={6} name="Board, no doors yet" note="Before the partner has sent anything.">
+        <Phone n={6} name="Board, no doors yet" note="Before your friend has sent anything.">
           <Board {...board} doors={[]} {...handlers} />
         </Phone>
         <Phone n={7} name="Check in" note="Tap a locked door: your goal, progress, one-line check-in opens the next door.">
@@ -90,7 +90,7 @@ export default function DesignPage() {
           <CheckInSheet goal={me.goal} doorsOpened={3} doorsWaiting={2} checkedInToday onSubmit={noop} onClose={noop} />
         </Phone>
         <Phone n={9} name="Door opens" note="Full scene (or animated video), the line, who it's from. Opens with a stepped animation.">
-          <DoorView imageUrl={scene} line="Dancing on the beach again, just us" fromName="Sam" sentAt={sentAt} onClose={noop} />
+          <DoorView imageUrl={scene} line="Walking on the beach again" fromName="Sam" sentAt={sentAt} onClose={noop} />
         </Phone>
         <Phone n={10} name="Add a memory" note="Photo + one line: a memory or a date idea.">
           <Board {...board} {...handlers} />
@@ -98,7 +98,7 @@ export default function DesignPage() {
         </Phone>
         <Phone n={11} name="Send this memory?" note="Confirm before it's painted.">
           <Board {...board} {...handlers} />
-          <ConfirmSendSheet line="Dancing on the beach again, just us" photoPreviewUrl={scene} onConfirm={noop} onCancel={noop} />
+          <ConfirmSendSheet line="Walking on the beach again" photoPreviewUrl={scene} onConfirm={noop} onCancel={noop} />
         </Phone>
         <Phone n={12} name="Painting" note="After sending: back on the board right away. Banner with a tiny painter while Weave paints (~40 s).">
           <PaintingBanner partnerName="Sam" painting={1} ready={false} onView={noop} onDismiss={noop} />
@@ -109,10 +109,10 @@ export default function DesignPage() {
           <Board {...board} {...handlers} />
         </Phone>
         <Phone n={13} name="Big Event Box, closed" note="Tapped before the meet date.">
-          <BigEventView title="our winter trip" open={false} daysLeft={19} people={[]} onClose={noop} />
+          <BigEventView title="our ski trip" open={false} daysLeft={19} people={[]} onClose={noop} />
         </Phone>
         <Phone n={14} name="Big Event Box, open" note="On the day you meet.">
-          <BigEventView title="our winter trip" open daysLeft={0} people={[{ name: "Alex", doorsOpened: 12 }, { name: "Sam", doorsOpened: 10 }]} onClose={noop} />
+          <BigEventView title="our ski trip" open daysLeft={0} people={[{ name: "Alex", doorsOpened: 12 }, { name: "Sam", doorsOpened: 10 }]} onClose={noop} />
         </Phone>
       </div>
     </main>

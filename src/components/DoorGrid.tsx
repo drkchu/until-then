@@ -21,7 +21,7 @@ type Props = {
   onOpenBigEvent: () => void;
 };
 
-const tile = "relative border-2 border-black hard-shadow flex items-center justify-center overflow-hidden";
+const tile = "relative border-2 border-cream hard-shadow flex items-center justify-center overflow-hidden";
 
 export default function DoorGrid({ doors, partnerName, bigEvent, onOpenDoor, onAddMemory, onOpenBigEvent }: Props) {
   return (
@@ -30,7 +30,7 @@ export default function DoorGrid({ doors, partnerName, bigEvent, onOpenDoor, onA
         <button
           key={door.id}
           onClick={() => onOpenDoor(door.id)}
-          className={`${tile} aspect-square bg-evergreen ${door.state === "next" ? "pulse-gold" : ""}`}
+          className={`${tile} aspect-square bg-pine ${door.state === "next" ? "pulse-gold" : ""}`}
         >
           {door.state === "open" && door.imageUrl && (
             <img src={door.imageUrl} alt="" className="pixelated absolute inset-0 h-full w-full object-cover" />
@@ -50,7 +50,7 @@ export default function DoorGrid({ doors, partnerName, bigEvent, onOpenDoor, onA
       </button>
       <button
         onClick={onOpenBigEvent}
-        className={`${tile} col-span-3 bg-gold py-4 text-night ${bigEvent.open ? "pulse-gold" : ""}`}
+        className={`${tile} col-span-3 bg-gold py-4 text-midnight ${bigEvent.open ? "pulse-gold" : ""}`}
       >
         <span className="font-pixel text-xs uppercase">
           {bigEvent.open ? `Open: ${bigEvent.title}!` : `Big Event Box · ${bigEvent.daysLeft} days`}

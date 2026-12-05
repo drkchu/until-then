@@ -8,7 +8,7 @@ type Props = {
 
 export default function BigEventView({ title, open, daysLeft, people, onClose }: Props) {
   return (
-    <div className="fixed inset-0 z-20 flex justify-center bg-night">
+    <div className="fixed inset-0 z-20 flex justify-center bg-midnight">
       <div className="door-open flex w-full max-w-[480px] flex-col items-center gap-6 p-6 text-center">
         <p className="font-pixel mt-16 text-4xl text-gold">{open ? "★" : daysLeft}</p>
         <h2 className="font-pixel text-base leading-relaxed text-gold uppercase">
@@ -23,7 +23,7 @@ export default function BigEventView({ title, open, daysLeft, people, onClose }:
             ))}
           </ul>
         ) : (
-          <p className="text-cream/70">This box opens on the day you meet.</p>
+          <p className="text-cream/70">This box opens on the day you meet up.</p>
         )}
         <button onClick={onClose} className="mt-auto w-full border-2 border-cream py-3">
           Back

@@ -17,7 +17,7 @@ export default function ConfirmSendSheet({ line, photoPreviewUrl, onConfirm, onC
         <h2 className="font-pixel text-sm">SEND THIS MEMORY?</h2>
         <img src={photoPreviewUrl} alt="" className="max-h-64 w-full border-2 border-black object-cover" />
         <p className="italic">&ldquo;{line}&rdquo;</p>
-        {error && <p className="text-sm text-cranberry">{error}</p>}
+        {error && <p className="text-sm text-crimson">{error}</p>}
         <Button onClick={onConfirm} disabled={submitting}>
           {submitting ? "Sending..." : "Send it"}
         </Button>

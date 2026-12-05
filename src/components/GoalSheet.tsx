@@ -26,7 +26,7 @@ export default function GoalSheet({ onSubmit, submitting, error }: Props) {
           placeholder="Hit the gym every day"
           className="border-2 border-cream bg-transparent p-3"
         />
-        {error && <p className="text-sm text-cranberry">{error}</p>}
+        {error && <p className="text-sm text-crimson">{error}</p>}
         <Button disabled={submitting}>{submitting ? "Saving..." : "Set my goal"}</Button>
       </form>
     </Sheet>

@@ -10,7 +10,7 @@ type Props = {
 export default function DoorView({ imageUrl, videoUrl, line, fromName, sentAt, onClose }: Props) {
   const date = new Date(sentAt).toLocaleDateString(undefined, { month: "short", day: "numeric" });
   return (
-    <div className="fixed inset-0 z-20 flex justify-center bg-night">
+    <div className="fixed inset-0 z-20 flex justify-center bg-midnight">
       <div className="door-open flex w-full max-w-[480px] flex-col overflow-y-auto">
         {videoUrl ? (
           <video
@@ -25,7 +25,7 @@ export default function DoorView({ imageUrl, videoUrl, line, fromName, sentAt, o
         ) : imageUrl ? (
           <img src={imageUrl} alt={line} className="pixelated aspect-[3/4] w-full object-cover" />
         ) : (
-          <div className="aspect-[3/4] w-full bg-evergreen" />
+          <div className="aspect-[3/4] w-full bg-pine" />
         )}
         <div className="flex flex-1 flex-col gap-2 p-5">
           <p className="text-lg">&ldquo;{line}&rdquo;</p>
