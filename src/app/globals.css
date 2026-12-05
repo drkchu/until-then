@@ -9,3 +9,42 @@
   --font-sans: var(--font-inter);
   --font-pixel: var(--font-press-start);
 }
+
+.pixelated {
+  image-rendering: pixelated;
+}
+
+.hard-shadow {
+  box-shadow: 4px 4px 0 0 #000;
+}
+
+@keyframes pulse-gold {
+  50% { box-shadow: 0 0 0 4px #f2c14e; }
+}
+.pulse-gold {
+  animation: pulse-gold 1s steps(2) infinite;
+}
+
+@keyframes door-open {
+  from { transform: scaleY(0); }
+  to { transform: scaleY(1); }
+}
+.door-open {
+  animation: door-open 400ms steps(4) both;
+  transform-origin: top;
+}
+
+@keyframes brush {
+  50% { transform: translate(3px, -3px); }
+}
+.brush {
+  animation: brush 600ms steps(2) infinite;
+}
+
+@keyframes progress {
+  from { width: 0%; }
+  to { width: 100%; }
+}
+.progress {
+  animation: progress 40s steps(20) forwards;
+}

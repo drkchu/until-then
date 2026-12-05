@@ -191,7 +191,13 @@ type DoorTile = { id: string; number: number; state: DoorState; line?: string;
 <BigEventView title={string} open={boolean} daysLeft={number}
               people={{ name: string; doorsOpened: number }[]} onClose={() => void} />
 <ShareLinks myLink={string} theirLink={string} />
+<StartForm onSubmit={({ myName, theirName, meetDate, title, goal }) => void} submitting?={boolean} error?={string} />
+// Countdown + GoalStrip + DoorGrid together, as on the board page.
+<Board title daysLeft bigEventOpen me partner doors onOpenDoor onAddMemory onOpenBigEvent />
 ```
+
+`/design` (live: https://until-then-drkchu.vercel.app/design) shows all 14 numbered states.
+Dishaa sends designs and art back per state number.
 
 ## Scene worker (Claude agent + Figma Weave MCP)
 
