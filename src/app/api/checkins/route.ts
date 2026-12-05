@@ -18,6 +18,7 @@ export async function POST(request: Request) {
   const { error } = await supabase
     .from("checkins")
     .insert({ person_id: me.id, day: today(timezone), note: String(note).trim() });
+  // Only until supabase/migrate-no-daily-limit.sql has run on the database.
   if (error?.code === "23505") {
     return Response.json({ error: "Already checked in today" }, { status: 409 });
   }

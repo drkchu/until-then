@@ -48,3 +48,26 @@
 .progress {
   animation: progress 40s steps(20) forwards;
 }
+
+@keyframes twinkle {
+  50% { opacity: 0.3; }
+}
+.twinkle {
+  animation: twinkle 1.2s steps(2) infinite;
+}
+
+@keyframes glow {
+  50% { opacity: 0.35; transform: scale(1.15); }
+}
+.glow {
+  animation: glow 700ms steps(2) infinite;
+  transform-origin: center;
+}
+
+@keyframes pop-in {
+  from { transform: scale(0.6); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+.pop-in {
+  animation: pop-in 300ms steps(3) both;
+}

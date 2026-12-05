@@ -11,6 +11,7 @@ import GoalSheet from "@/components/GoalSheet";
 import PaintingBanner from "@/components/PaintingBanner";
 import ShareLinks from "@/components/ShareLinks";
 import StartForm from "@/components/StartForm";
+import UnlockFlash from "@/components/UnlockFlash";
 
 // Stand-in for an 8-bit scene.
 const scene =
@@ -75,36 +76,33 @@ export default function DesignPage() {
         <Phone n={4} name="Board" note="Countdown, both goals (✓ = checked in today), doors: open, painting, next (gold pulse), locked, then add tile and Big Event Box.">
           <Board {...board} {...handlers} />
         </Phone>
-        <Phone n={5} name="Board, checked in" note="Already checked in today: no gold door until tomorrow.">
-          <Board {...board} me={{ ...me, checkedInToday: true }} doors={doors.map((d) => (d.state === "next" ? { ...d, state: "locked" } : d))} {...handlers} />
-        </Phone>
-        <Phone n={6} name="Board, no doors yet" note="Before your friend has sent anything.">
+        <Phone n={5} name="Board, no doors yet" note="Before your friend has sent anything.">
           <Board {...board} doors={[]} {...handlers} />
         </Phone>
-        <Phone n={7} name="Check in" note="Tap a locked door: your goal, progress, one-line check-in opens the next door.">
+        <Phone n={6} name="Check in" note="Tap a locked door: your goal, progress, one-line check-in opens the next door.">
           <Board {...board} {...handlers} />
-          <CheckInSheet goal={me.goal} doorsOpened={3} doorsWaiting={2} checkedInToday={false} onSubmit={noop} onClose={noop} />
+          <CheckInSheet goal={me.goal} doorNumber={4} fromName="Sam" doorsOpened={3} doorsWaiting={2} onSubmit={noop} onClose={noop} />
         </Phone>
-        <Phone n={8} name="Check in, done today" note="Tapped a locked door after today's check-in.">
+        <Phone n={7} name="Goal hit! Unlocked" note="Right after a check-in: glowing door for 1.6 s, then the door opens.">
           <Board {...board} {...handlers} />
-          <CheckInSheet goal={me.goal} doorsOpened={3} doorsWaiting={2} checkedInToday onSubmit={noop} onClose={noop} />
+          <UnlockFlash onDone={noop} />
         </Phone>
-        <Phone n={9} name="Door opens" note="Full scene (or animated video), the line, who it's from. Opens with a stepped animation.">
+        <Phone n={8} name="Door opens" note="Full scene (or animated video), the line, who it's from. Opens with a stepped animation.">
           <DoorView imageUrl={scene} line="Walking on the beach again" fromName="Sam" sentAt={sentAt} onClose={noop} />
         </Phone>
-        <Phone n={10} name="Add a memory" note="Photo + one line: a memory or a date idea.">
+        <Phone n={9} name="Add a memory" note="Photo + one line: a memory or a date idea.">
           <Board {...board} {...handlers} />
           <AddDoorForm partnerName="Sam" onSubmit={noop} onCancel={noop} />
         </Phone>
-        <Phone n={11} name="Send this memory?" note="Confirm before it's painted.">
+        <Phone n={10} name="Send this memory?" note="Confirm before it's painted.">
           <Board {...board} {...handlers} />
           <ConfirmSendSheet line="Walking on the beach again" photoPreviewUrl={scene} onConfirm={noop} onCancel={noop} />
         </Phone>
-        <Phone n={12} name="Painting" note="After sending: back on the board right away. Banner with a tiny painter while Weave paints (~40 s).">
+        <Phone n={11} name="Painting" note="After sending: back on the board right away. Banner with a tiny painter while Weave paints (~40 s).">
           <PaintingBanner partnerName="Sam" painting={1} ready={false} onView={noop} onDismiss={noop} />
           <Board {...board} {...handlers} />
         </Phone>
-        <Phone n={15} name="Memory ready" note="Banner turns into 'ready · View'; View shows the sender their scene.">
+        <Phone n={12} name="Memory ready" note="Banner turns into 'ready · View'; View shows the sender their scene.">
           <PaintingBanner partnerName="Sam" painting={0} ready onView={noop} onDismiss={noop} />
           <Board {...board} {...handlers} />
         </Phone>

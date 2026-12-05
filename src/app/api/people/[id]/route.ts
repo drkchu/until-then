@@ -46,8 +46,7 @@ export async function GET(_request: Request, ctx: RouteContext<"/api/people/[id]
   const tiles = (doors ?? []).map((d, i) => {
     const number = i + 1;
     if (number > opened) {
-      const isNext = number === opened + 1 && !checkedInToday;
-      return { id: d.id, number, state: isNext ? "next" : "locked", sentAt: d.created_at };
+      return { id: d.id, number, state: number === opened + 1 ? "next" : "locked", sentAt: d.created_at };
     }
     return {
       id: d.id,

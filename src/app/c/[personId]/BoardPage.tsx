@@ -13,6 +13,7 @@ import DoorView from "@/components/DoorView";
 import GoalSheet from "@/components/GoalSheet";
 import PaintingBanner from "@/components/PaintingBanner";
 import Sheet from "@/components/Sheet";
+import UnlockFlash from "@/components/UnlockFlash";
 import { resizePhoto } from "@/lib/resizePhoto";
 
 type SentDoor = { id: string; status: string; line: string; imageUrl?: string; videoUrl?: string };
@@ -29,6 +30,7 @@ type View =
   | { kind: "board" }
   | { kind: "checkin" }
   | { kind: "door"; id: string }
+  | { kind: "unlocked"; id: string }
   | { kind: "add" }
   | { kind: "confirm"; line: string; photo: File; previewUrl: string }
   | { kind: "sent"; id: string }
@@ -144,9 +146,10 @@ export default function BoardPage() {
       {view.kind === "checkin" && me.goal && (
         <CheckInSheet
           goal={me.goal}
+          doorNumber={me.doorsOpened + 1}
+          fromName={partner.name}
           doorsOpened={me.doorsOpened}
           doorsWaiting={doors.length - me.doorsOpened}
-          checkedInToday={me.checkedInToday}
           submitting={submitting}
           error={error}
           onClose={close}
@@ -155,9 +158,18 @@ export default function BoardPage() {
               const { openedDoorId } = await send("/api/checkins", "POST", { personId, note });
               const next = await load();
               const opened = next?.doors.find((d) => d.id === openedDoorId);
-              setView(opened?.state === "open" ? { kind: "door", id: opened.id } : { kind: "board" });
+              setView(opened ? { kind: "unlocked", id: opened.id } : { kind: "board" });
             })
           }
+        />
+      )}
+
+      {view.kind === "unlocked" && (
+        <UnlockFlash
+          onDone={() => {
+            const opened = doors.find((d) => d.id === view.id);
+            setView(opened?.state === "open" ? { kind: "door", id: view.id } : { kind: "board" });
+          }}
         />
       )}
 

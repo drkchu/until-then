@@ -32,8 +32,7 @@ create table checkins (
   person_id uuid not null references people(id) on delete cascade,
   day date not null,
   note text not null,
-  created_at timestamptz default now(),
-  unique (person_id, day)
+  created_at timestamptz default now()
 );
 
 alter table calendars enable row level security;

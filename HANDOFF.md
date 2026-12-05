@@ -41,7 +41,8 @@ Sponsors:
 2. `npm install @supabase/supabase-js`
 3. Push to GitHub, import into Vercel, confirm the live URL loads on a phone.
 4. Supabase: new project -> SQL editor -> run `supabase/schema.sql`.
-   (An existing database from before ordered doors: run `supabase/migrate-flexible-doors.sql`.)
+   (An existing database from before ordered doors: run `supabase/migrate-flexible-doors.sql`,
+   then `supabase/migrate-no-daily-limit.sql`.)
    Storage -> new bucket `media`, **public**.
 5. Env vars (Vercel + `.env.local`; template in `.env.example`):
    - `SUPABASE_URL` = Project Settings -> API -> Project URL
@@ -87,8 +88,7 @@ create table checkins (
   person_id uuid not null references people(id) on delete cascade,
   day date not null,
   note text not null,
-  created_at timestamptz default now(),
-  unique (person_id, day)
+  created_at timestamptz default now()
 );
 
 alter table calendars enable row level security;
@@ -104,10 +104,10 @@ alter table checkins enable row level security;
   `new Intl.DateTimeFormat('en-CA', { timeZone }).format(new Date())` -> `YYYY-MM-DD`.
 - **Doors** are an ordered list per recipient (oldest `created_at` first). They grow as the
   friend adds memories; there is no fixed count and no date on a door.
-- **Check-ins** open doors: at most one per person per day. Your door N is open once you
-  have N check-ins, so a door needs the previous one opened first. A check-in made before
+- **Check-ins** open doors, any number per day (no date limits, so it demos easily). Your
+  door N is open once you have N check-ins, so a door needs the previous one opened first. A check-in made before
   the next door exists is kept, and that door opens as soon as it arrives.
-- **Next door**: the first unopened door, shown gold when you haven't checked in today.
+- **Next door**: the first unopened door, shown gold.
 - A door's line, scene and sender are secret until it is open. It only shows art when
   `status = 'ready'`. If `video_path` is set, the door view plays the video (muted autoplay
   loop, tap for sound); otherwise it shows the still.
@@ -126,7 +126,7 @@ alter table checkins enable row level security;
 | `PATCH /api/people/[id]` | `{ goal }` | Sets this person's own goal |
 | `POST /api/doors` | multipart: `personId`, `line`, `photo` | Saves photo to `media/photos/<doorId>.jpg`, creates a door for the friend as `rendering`, returns `{ doorId }` |
 | `GET /api/doors/[id]` | | Door status + public image/video URLs. The sender polls every 3 s while rendering |
-| `POST /api/checkins` | `{ personId, note }` | Records today's check-in (409 if already done today), returns `{ openedDoorId }` (null if no door was waiting) |
+| `POST /api/checkins` | `{ personId, note }` | Records a check-in, returns `{ openedDoorId }` (null if no door was waiting) |
 | `GET /api/worker/doors` | header `x-worker-secret` | Doors with `status = 'rendering'`: `{ id, line, photoUrl }` |
 | `POST /api/worker/doors/[id]/scene` | header `x-worker-secret`, `{ imageUrl?, videoUrl?, failed? }` | Server downloads the URL(s), stores them in `media/`, sets paths, marks `ready` (or `failed`) |
 
@@ -158,8 +158,14 @@ Resize photos in the browser to max 1280 px before upload.
   Inter for everything else.
 - Tailwind tokens (in `globals.css`): `midnight`, `cream`, `pine`, `crimson`, `gold`
   colors (`bg-midnight`, `text-gold`, ...), `font-pixel` and `font-sans` (Inter).
-- Square tiles, 2 px borders, hard shadows, no blur or gradients.
-  Locked doors: pixel padlock. Next door: gold pulse. Opened: the scene.
+- Moodboard pieces (`src/components/`): pixel Christmas doors in 4 styles (`ChristmasDoor`),
+  cream taped UI cards (`Card`, `ProgressBar`), pixel icons (`PixelIcons`: padlock, star,
+  heart, holly, glowing open door). Countdown is a cream sign with holly. Board shows a
+  "Meetup in N days • X/Y doors unlocked" card. Check-in shows "DOOR 0N • LOCKED" and
+  "? SECRET GIFT FROM <friend>". A check-in that opens a door shows "GOAL HIT! • UNLOCKED"
+  (`UnlockFlash`, 1.6 s) before the door view.
+- Hard shadows, no blur or gradients.
+  Locked doors: padlock. Next door: gold pulse + twinkling star. Painting: door ajar. Opened: the scene.
 - Images use `image-rendering: pixelated`.
 - Door opens with a stepped animation (~400 ms, `steps()` easing).
 - Rendering state: small 8-bit painter sprite painting at an easel above a pixel
@@ -184,7 +190,7 @@ type DoorTile = { id: string; number: number; state: DoorState; line?: string;
 <DoorGrid doors={DoorTile[]} partnerName={string} bigEvent={{ title: string; daysLeft: number; open: boolean }}
           onOpenDoor={(id) => void} onAddMemory={() => void} onOpenBigEvent={() => void} />
 <GoalSheet onSubmit={(goal) => void} submitting?={boolean} error?={string} />
-<CheckInSheet goal={string} doorsOpened={number} doorsWaiting={number} checkedInToday={boolean}
+<CheckInSheet goal={string} doorNumber={number} fromName={string} doorsOpened={number} doorsWaiting={number}
               onSubmit={(note) => void} onClose={() => void} submitting?={boolean} error?={string} />
 <AddDoorForm partnerName={string} onSubmit={({ line, photo }) => void} onCancel={() => void} />
 <ConfirmSendSheet line={string} photoPreviewUrl={string} onConfirm onCancel submitting?={boolean} error?={string} />
@@ -201,7 +207,7 @@ type DoorTile = { id: string; number: number; state: DoorState; line?: string;
 <Board title daysLeft bigEventOpen me partner doors onOpenDoor onAddMemory onOpenBigEvent />
 ```
 
-`/design` (live: https://until-then-drkchu.vercel.app/design) shows all 15 numbered states.
+`/design` (live: https://until-then-drkchu.vercel.app/design) shows all 14 numbered states.
 Dishaa sends designs and art back per state number.
 
 ## Scene worker (Claude agent + Figma Weave MCP)
