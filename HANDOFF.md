@@ -153,63 +153,24 @@ Resize photos in the browser to max 1280 px before upload.
 
 ## UI components (designer builds, Derek wires)
 
-Presentational only: props in, callbacks out. No fetching, no Supabase, no routing.
-One file per component, `src/components/<Name>.tsx`, default export, `"use client"` where
-it has state or handlers. `src/app/design/page.tsx` shows every component in every state
-with mock data. Dates are `YYYY-MM-DD` strings; components format them for display.
-Changing a prop means updating this section in the same commit.
-
-Shared tokens (Derek adds to `globals.css` and `layout.tsx`): colors `night`, `cream`,
-`evergreen`, `cranberry`, `gold` (from Design below) as Tailwind colors, and
-`font-pixel` (Press Start 2P) / `font-sans` (Inter).
+The designer owns `src/components/` and `src/app/design/page.tsx`. Derek owns `src/app/api/`,
+`src/lib/` and the real pages. Components are presentational only: props in, callbacks out,
+no fetching, no Supabase imports. `/design` shows every component in every state with mock data.
+If a prop needs to change, update this section in the same commit.
 
 ```ts
-type DoorState =
-  | "locked"     // future day: pixel padlock
-  | "today"      // today, not checked in yet: gold pulse, tap opens CheckInSheet
-  | "empty"      // open day with no scene (nobody made one, or it failed)
-  | "rendering"  // open day, scene still painting
-  | "open";      // open day with a scene: shows imageUrl as the tile
+type DoorState = "empty" | "locked" | "today" | "open" | "rendering";
+type DoorTile = { day: string; dayNumber: number; state: DoorState; imageUrl?: string; fromName?: string };
 
-type DoorTile = {
-  day: string;              // YYYY-MM-DD
-  number: number;           // 1-based door number shown on the tile
-  state: DoorState;
-  imageUrl: string | null;  // set when state is "open"
-};
-
-// Calendar header: "18 DAYS UNTIL OUR WINTER TRIP". daysLeft 0 = meeting day.
-Countdown({ daysLeft: number; title: string })
-
-// Both people's goals and whether each has checked in today.
-GoalStrip({ people: { name: string; goal: string | null; checkedInToday: boolean; isMe: boolean }[] })
-
-// Door grid. onSelect fires for any tile; the page decides what happens per state.
-DoorGrid({ doors: DoorTile[]; onSelect: (day: string) => void })
-
-// Full-bleed door. Video: muted autoplay loop, tap for sound. Otherwise the still.
-// Plays the stepped ~400 ms opening animation on mount.
-DoorView({ imageUrl: string | null; videoUrl: string | null; line: string;
-           fromName: string; day: string; onClose: () => void })
-
-// 8-bit painter at an easel above a pixel progress bar (CSS/SVG, loops forever).
-PainterLoading({ label?: string })  // default "Painting your memory..."
-
-// Bottom sheet: your goal, one-line input, "Check in and open".
-CheckInSheet({ open: boolean; goal: string | null; submitting: boolean; error?: string;
-               onSubmit: (note: string) => void; onClose: () => void })
-
-// Pick an empty future day for the other person, a photo and one line.
-// The page resizes the photo and shows ConfirmSendSheet before uploading.
-AddDoorForm({ toName: string; availableDays: string[]; error?: string;
-              onSubmit: (door: { day: string; line: string; photo: File }) => void })
-
-// "Send this memory?" bottom sheet. photoUrl is an object URL the page makes from the File.
-ConfirmSendSheet({ open: boolean; toName: string; day: string; line: string; photoUrl: string;
-                   sending: boolean; onConfirm: () => void; onCancel: () => void })
-
-// Shown after Start: both links with copy buttons.
-ShareLinks({ myLink: string; theirLink: string; theirName: string })
+<Countdown daysLeft={number} title={string} />
+<GoalStrip people={{ name: string; goal: string; checkedInToday: boolean }[]} />
+<DoorGrid doors={DoorTile[]} onOpenDoor={(day) => void} onFillDoor={(day) => void} />
+<CheckInSheet goal={string} onSubmit={(note) => void} onClose={() => void} />
+<AddDoorForm emptyDays={string[]} onSubmit={({ day, line, photo }) => void} />
+<ConfirmSendSheet line={string} photoPreviewUrl={string} onConfirm onCancel />
+<PainterLoading />
+<DoorView imageUrl={string} videoUrl={string | undefined} line={string} fromName={string} day={string} onClose={() => void} />
+<ShareLinks myLink={string} theirLink={string} />
 ```
 
 ## Scene worker (Claude agent + Figma Weave MCP)
