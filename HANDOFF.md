@@ -104,7 +104,9 @@ alter table checkins enable row level security;
 
 - **Today** = the current date in `calendars.timezone`:
   `new Intl.DateTimeFormat('en-CA', { timeZone }).format(new Date())` -> `YYYY-MM-DD`.
-- **Days** run from `start_date` to `meet_date`, one door slot per day per recipient.
+- **Days** run from `start_date` to `meet_date`. Doors grow as memories are added: no fixed
+  slot per day. Each new door gets the earliest day from today (or `start_date`) to
+  `meet_date` with no door for that recipient, so there is at most one door per recipient per day.
 - **Unlock rule** for a door addressed to you:
   - `day < today` -> open
   - `day == today` -> open only if you have a check-in for today
@@ -118,7 +120,7 @@ alter table checkins enable row level security;
 | --- | --- | --- |
 | `POST /api/calendars` | `{ title, startDate, meetDate, timezone, me: {name, goal}, them: {name, goal} }` | Creates calendar + 2 people. Returns `{ myLink, theirLink }` |
 | `GET /api/people/[id]` | | Calendar, both people, my doors (with unlocked flag), today's check-in state |
-| `POST /api/doors` | multipart: `personId`, `day`, `line`, `photo` | Saves photo to `media/photos/<doorId>.jpg`, creates door as `rendering`, returns `{ doorId }` |
+| `POST /api/doors` | multipart: `personId`, `line`, `photo` | Assigns the next free day (see Core rules), saves photo to `media/photos/<doorId>.jpg`, creates door as `rendering`, returns `{ doorId, day }`. 409 `calendar is full` if no day is left |
 | `GET /api/doors/[id]` | | Door status + public image/video URLs. Browser polls every 3 s while rendering |
 | `POST /api/checkins` | `{ personId, note }` | Records today's check-in, returns today's door |
 | `GET /api/worker/doors` | header `x-worker-secret` | Doors with `status = 'rendering'`: `{ id, line, photoUrl }` |
@@ -133,8 +135,9 @@ Resize photos in the browser to max 1280 px before upload.
 - `/c/[personId]` Calendar: pixel countdown ("18 DAYS UNTIL OUR WINTER TRIP"),
   goal strip for both people with today's check-in status, door grid.
 - Check-in bottom sheet: your goal, one-line input, "Check in and open".
-- Add a door: pick an empty future day for the other person, photo, one line ->
-  "Send this memory?" confirm sheet -> 8-bit painter animation until ready.
+- Add a memory: "Add a memory" tile at the end of the grid -> photo + one line for the
+  other person -> "Send this memory?" confirm sheet -> 8-bit painter animation until ready.
+  The server picks the day.
 - Door view: full-bleed scene or video, the line as caption, who it's from, the date.
 
 ## Design
@@ -159,15 +162,16 @@ no fetching, no Supabase imports. `/design` shows every component in every state
 If a prop needs to change, update this section in the same commit.
 
 ```ts
-type DoorState = "empty" | "locked" | "today" | "open" | "rendering";
+type DoorState = "locked" | "today" | "open" | "rendering";
 type DoorTile = { day: string; dayNumber: number; state: DoorState; imageUrl?: string; fromName?: string };
 
 <Countdown daysLeft={number} title={string} />
 <GoalStrip people={{ name: string; goal: string; checkedInToday: boolean }[]} />
-<DoorGrid doors={DoorTile[]} onOpenDoor={(day) => void} onFillDoor={(day) => void} />
-<CheckInSheet goal={string} onSubmit={(note) => void} onClose={() => void} />
-<AddDoorForm emptyDays={string[]} onSubmit={({ day, line, photo }) => void} />
-<ConfirmSendSheet line={string} photoPreviewUrl={string} onConfirm onCancel />
+// Real doors only, plus one "Add a memory" tile at the end.
+<DoorGrid doors={DoorTile[]} onOpenDoor={(day) => void} onAddMemory={() => void} />
+<CheckInSheet goal={string} onSubmit={(note) => void} onClose={() => void} submitting?={boolean} error?={string} />
+<AddDoorForm onSubmit={({ line, photo }) => void} submitting?={boolean} error?={string} />
+<ConfirmSendSheet line={string} photoPreviewUrl={string} onConfirm onCancel submitting?={boolean} error?={string} />
 <PainterLoading />
 <DoorView imageUrl={string} videoUrl={string | undefined} line={string} fromName={string} day={string} onClose={() => void} />
 <ShareLinks myLink={string} theirLink={string} />
@@ -209,10 +213,10 @@ Worker loop (run in Claude Code with the Figma connector, at the demo table):
 3. Poll `weave_get_model_run_output` until COMPLETED.
 4. `curl -X POST -H "x-worker-secret: ..." -H "content-type: application/json"
    -d '{"imageUrl":"<output url>"}' $APP_URL/api/worker/doors/<id>/scene`
-5. Optional, for demo doors: video -> chiptune -> merge, then post `videoUrl`.
 
-Demo calendar doors: run the full tool on the Weave tool page by hand, then post
-the outputs through the same worker route.
+Visitor doors are still-only: the worker never runs the video step. Demo calendar doors
+only: run the full tool (still -> video -> chiptune -> merge) on the Weave tool page by
+hand, then post `imageUrl` and `videoUrl` through the same worker route.
 
 ## Build order
 
@@ -229,6 +233,5 @@ the outputs through the same worker route.
 
 ## Cut list if behind
 
-- Drop video/chiptune for visitor doors (still only).
 - Drop check-in lock (show check-ins as text).
 - Hardcode one calendar instead of the Start flow.

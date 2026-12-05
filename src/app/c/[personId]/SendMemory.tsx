@@ -17,7 +17,6 @@ async function resizePhoto(file: File): Promise<Blob> {
 
 export default function SendMemory() {
   const { personId } = useParams<{ personId: string }>();
-  const [day, setDay] = useState("");
   const [line, setLine] = useState("");
   const [photo, setPhoto] = useState<File | null>(null);
   const [doorId, setDoorId] = useState<string | null>(null);
@@ -48,7 +47,6 @@ export default function SendMemory() {
     setError("");
     const form = new FormData();
     form.append("personId", personId);
-    form.append("day", day);
     form.append("line", line);
     form.append("photo", await resizePhoto(photo), "photo.jpg");
     const res = await fetch("/api/doors", { method: "POST", body: form });
@@ -64,7 +62,6 @@ export default function SendMemory() {
 
       {!doorId && (
         <form onSubmit={send} className="flex flex-col gap-3">
-          <input type="date" required value={day} onChange={(e) => setDay(e.target.value)} className="border p-2" />
           <input
             required
             maxLength={120}
